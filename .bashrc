@@ -1,0 +1,64 @@
+# Set alaises
+alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
+alias reload='source ~/.bashrc'
+alias e=echo
+alias g=grep
+alias open=xdg-open
+alias pbcopy='xclip -selection clipboard'
+alias pbpaste='xclip -selection clipboard -o'
+alias strip='python3 -c "import sys; print(sys.stdin.read().strip())"'
+alias lower='python3 -c "import sys; print(sys.stdin.read().strip().lower())"'
+alias upper='python3 -c "import sys; print(sys.stdin.read().strip().upper())"'
+alias title='python3 -c "import sys; print(sys.stdin.read().strip().title())"'
+alias cap='python3 -c "import sys; print(sys.stdin.read().strip().capitalize())"'
+alias hyphen='python3 -c "import sys; print(sys.stdin.read().strip().replace(\" \", \"-\"))"'
+alias slug='hyphen | lower'
+alias gp='git pull'
+alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
+alias gsh='git rev-parse --short HEAD | pbcopy'
+alias wifi='sudo service NetworkManager restart'
+
+alias dateadd='python3 ~/Projects/gists/date_add.py'
+alias pos='python3 /home/dale/Projects/gists/code_pos.py'
+alias cc='cat ~/.common-commands.txt'
+alias cr='cat ~/.common-replies.txt'
+
+# Python setup
+export PATH="/home/dale/.local/bin:$PATH"  # For python poetry
+export PIP_REQUIRE_VIRTUALENV=true  # https://twitter.com/sadhlife/status/1503069514656755726
+alias vc='python3 -m venv venv'
+alias va='source venv/bin/activate'
+alias vd='deactivate'
+alias aw="echo 'aw = (lambda coro: __import__(\"asyncio\").get_event_loop().run_until_complete(coro)); __import__(\"nest_asyncio\").apply()' | pbcopy"
+
+# Colours
+PS1='\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w\[\033[1;31m\]\$\[\033[0m\] '
+
+# nvm (node version manager) setup - added when nvm was installed
+# Below last know working version
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Git log (oneline with author, date & commit)
+git() {
+#    if [[ "$@" == "log 1line" || "$@" == "log 1l" ]]; then
+    if [[ $@ == "log 1line" ]]; then
+        command git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
+    else
+        command git "$@"
+    fi
+}
+
+# Count charactersr
+count() {
+    echo "$@" | wc -c
+}
+
+
+#########################
+# EOF
+#########################
+
+# Confirm file has been processed
+echo "~/.bashrc loaded. Run \`help\` to view contents."
