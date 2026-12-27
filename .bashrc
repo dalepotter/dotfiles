@@ -34,6 +34,15 @@ alias e=echo
 alias g=grep
 alias grep='grep --color=auto'
 alias ls='ls --color=auto'
+alias ll='ls -alF'
+alias la='ls -A'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias -- -='cd -'
+alias cp='cp -i'  # Ask before overwriting a file
+alias mv='mv -i'
+alias trash='gio trash'  # Unlike rm, this can be undone
+alias ports='ss -tulpn'  # Programs listening on each port
 alias open=xdg-open
 alias pbcopy='xclip -selection clipboard'
 alias pbpaste='xclip -selection clipboard -o'
@@ -44,6 +53,9 @@ alias title='python3 -c "import sys; print(sys.stdin.read().strip().title())"'
 alias cap='python3 -c "import sys; print(sys.stdin.read().strip().capitalize())"'
 alias hyphen='python3 -c "import sys; print(sys.stdin.read().strip().replace(\" \", \"-\"))"'
 alias slug='hyphen | lower'
+alias gst='git status'
+alias gd='git diff'
+alias gl='git log --graph --oneline --decorate'
 alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
 alias gsh='git rev-parse --short HEAD | pbcopy'
@@ -88,6 +100,19 @@ git() {
     else
         command git "$@"
     fi
+}
+
+# Make a folder and go into it
+mkcd() {
+    mkdir -p -- "$1" && cd -- "$1" || return
+}
+
+# Show a notification when a command finishes, such as: sleep 60; alert
+alert() {
+    local status=$? icon=terminal text
+    [ "$status" -eq 0 ] || icon=error
+    text="$(history 1 | sed -e 's/^ *[0-9]* *//' -e 's/ *[;&|]* *alert *$//')"
+    notify-send --urgency=low --icon="$icon" "${text:-Finished}"
 }
 
 # Count characters

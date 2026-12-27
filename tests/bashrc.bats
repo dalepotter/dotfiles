@@ -54,3 +54,23 @@ in_terminal() {
     in_terminal '. /repo/.bashrc; echo "found: $(declare -f | grep -c ALIAS-RAN)"'
     [ "${lines[-1]}" = "found: 0" ]
 }
+
+@test "mkcd makes a folder and goes into it, and .. goes back" {
+    in_terminal $'\nmkcd "$HOME/a b/c"\npwd\n..\npwd'
+    [ "${lines[-2]}" = "$HOME/a b/c" ]
+    [ "${lines[-1]}" = "$HOME/a b" ]
+}
+
+@test "cp and mv ask before overwriting" {
+    echo "new" > "$HOME/new"
+    echo "old" > "$HOME/old"
+    in_terminal $'\necho n | cp "$HOME/new" "$HOME/old"\necho n | mv "$HOME/new" "$HOME/old"'
+    [ "$(cat "$HOME/old")" = "old" ]
+    [ "$(cat "$HOME/new")" = "new" ]
+}
+
+@test "alert shows whether the last command worked" {
+    in_terminal 'notify-send() { echo "$*"; }; false; alert; true; alert'
+    [[ "${lines[-2]}" == *"--icon=error"* ]]
+    [[ "${lines[-1]}" == *"--icon=terminal"* ]]
+}
