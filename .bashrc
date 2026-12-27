@@ -14,6 +14,13 @@ case $- in
     *) return ;;
 esac
 
+# History: ignore repeats and commands that start with a space, keep more, and add
+# to the file rather than replacing what other terminals saved
+HISTCONTROL=ignoreboth
+HISTSIZE=10000
+HISTFILESIZE=20000
+shopt -s histappend
+
 # Set aliases
 alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'
