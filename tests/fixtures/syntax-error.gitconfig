@@ -1,0 +1,2 @@
+# Has a section name that is never closed, so the syntax check should fail
+[alias

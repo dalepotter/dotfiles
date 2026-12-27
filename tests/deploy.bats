@@ -9,7 +9,7 @@ setup() {
     make_home
     repo="$BATS_TEST_TMPDIR/repo"
     git init --quiet "$repo"
-    cp -r /repo/.bashrc /repo/deploy.sh /repo/tests "$repo"
+    cp -r /repo/.bashrc /repo/.gitconfig /repo/deploy.sh /repo/tests "$repo"
     use_branch main
 }
 
@@ -18,19 +18,20 @@ use_branch() {
 }
 
 backups() {
-    find "$HOME" -maxdepth 1 -name '.bashrc.backup-*'
+    find "$HOME" -maxdepth 1 -name '*.backup-*'
 }
 
-@test "copies .bashrc into an empty home folder" {
-    run "$repo/deploy.sh" <<< "y"
+@test "copies every file into an empty home folder" {
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 0 ]
     cmp /repo/.bashrc "$HOME/.bashrc"
+    cmp /repo/.gitconfig "$HOME/.gitconfig"
     [ -z "$(backups)" ]
 }
 
 @test "changes nothing the second time" {
-    "$repo/deploy.sh" <<< "y"
-    run "$repo/deploy.sh" <<< "y"
+    "$repo/deploy.sh" <<< $'y\ny'
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 0 ]
     [[ "$output" == *"✓ Up to date"* ]]
     [ -z "$(backups)" ]
@@ -39,7 +40,7 @@ backups() {
 @test "backs up the file it replaces, and keeps it private" {
     echo "# Old" > "$HOME/.bashrc"
     chmod 600 "$HOME/.bashrc"
-    run "$repo/deploy.sh" <<< "y"
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 0 ]
     cmp /repo/.bashrc "$HOME/.bashrc"
     [ "$(backups | wc -l)" -eq 1 ]
@@ -47,10 +48,10 @@ backups() {
     [ "$(stat --format=%a "$(backups)")" = 600 ]
 }
 
-@test "leaves only the new file and its backup" {
+@test "leaves only the new files and a backup" {
     echo "# Old" > "$HOME/.bashrc"
-    "$repo/deploy.sh" <<< "y"
-    [ "$(find "$HOME" -mindepth 1 | wc -l)" -eq 2 ]
+    "$repo/deploy.sh" <<< $'y\ny'
+    [ "$(find "$HOME" -mindepth 1 | wc -l)" -eq 3 ]
 }
 
 @test "changes nothing if the answer is no" {
@@ -71,7 +72,7 @@ backups() {
 
 @test "--check shows the difference and changes nothing" {
     echo "# Old" > "$HOME/.bashrc"
-    run "$repo/deploy.sh" --check <<< "y"
+    run "$repo/deploy.sh" --check <<< $'y\ny'
     [ "$status" -eq 0 ]
     [[ "$output" == *"-# Old"* ]]
     [[ "$output" != *"Replace"* ]]
@@ -82,16 +83,42 @@ backups() {
 @test "replaces a link without changing the file it points to" {
     echo "# Linked" > "$HOME/linked-file"
     ln -s "$HOME/linked-file" "$HOME/.bashrc"
-    run "$repo/deploy.sh" <<< "y"
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 0 ]
     [ ! -L "$HOME/.bashrc" ]
     cmp /repo/.bashrc "$HOME/.bashrc"
     [ "$(cat "$HOME/linked-file")" = "# Linked" ]
 }
 
+@test "replaces only the files with a yes" {
+    echo "# Old" > "$HOME/.bashrc"
+    echo "# Old" > "$HOME/.gitconfig"
+    run "$repo/deploy.sh" <<< $'n\ny'
+    [ "$status" -eq 0 ]
+    [ "$(cat "$HOME/.bashrc")" = "# Old" ]
+    cmp /repo/.gitconfig "$HOME/.gitconfig"
+}
+
+@test "replaces nothing if there's a problem with a later file" {
+    echo "# Old" > "$HOME/.bashrc"
+    cp /repo/tests/fixtures/syntax-error.gitconfig "$repo/.gitconfig"
+    run "$repo/deploy.sh" <<< $'y\ny'
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"the checks failed for .gitconfig"* ]]
+    [ "$(cat "$HOME/.bashrc")" = "# Old" ]
+    [ -z "$(backups)" ]
+}
+
+@test "git reads private settings after deploying" {
+    "$repo/deploy.sh" <<< $'y\ny'
+    git config --file "$HOME/.gitconfig.local" user.name "Private Name"
+    [ "$(git -C "$HOME" config user.name)" = "Private Name" ]
+    [ "$(git -C "$HOME" config init.defaultBranch)" = main ]
+}
+
 @test "stops if there's a folder in the way" {
     mkdir "$HOME/.bashrc"
-    run "$repo/deploy.sh" <<< "y"
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 1 ]
     [[ "$output" == *"is a folder"* ]]
     [ -d "$HOME/.bashrc" ]
@@ -100,7 +127,7 @@ backups() {
 @test "stops if the checks fail" {
     cp /repo/tests/fixtures/load-failure.bash "$repo/.bashrc"
     echo "# Old" > "$HOME/.bashrc"
-    run "$repo/deploy.sh" <<< "y"
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 1 ]
     [[ "$output" == *"the checks failed"* ]]
     [ "$(cat "$HOME/.bashrc")" = "# Old" ]
@@ -116,7 +143,7 @@ backups() {
 @test "stops on a branch other than main" {
     use_branch other
     echo "# Old" > "$HOME/.bashrc"
-    run "$repo/deploy.sh" <<< "y"
+    run "$repo/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 1 ]
     [[ "$output" == *"on other, not main"* ]]
     [ "$(cat "$HOME/.bashrc")" = "# Old" ]
@@ -134,8 +161,8 @@ backups() {
 
 @test "stops outside a git repository" {
     mkdir "$BATS_TEST_TMPDIR/download"
-    cp -r /repo/.bashrc /repo/deploy.sh /repo/tests "$BATS_TEST_TMPDIR/download"
-    run "$BATS_TEST_TMPDIR/download/deploy.sh" <<< "y"
+    cp -r /repo/.bashrc /repo/.gitconfig /repo/deploy.sh /repo/tests "$BATS_TEST_TMPDIR/download"
+    run "$BATS_TEST_TMPDIR/download/deploy.sh" <<< $'y\ny'
     [ "$status" -eq 1 ]
     [[ "$output" == *"on no branch, not main"* ]]
     [ ! -e "$HOME/.bashrc" ]

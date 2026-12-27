@@ -11,6 +11,7 @@ set -euo pipefail
 # Each file in this repository, and where it's used
 files=(
     ".bashrc" "$HOME/.bashrc"
+    ".gitconfig" "$HOME/.gitconfig"
 )
 
 die() {

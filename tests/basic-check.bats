@@ -43,6 +43,18 @@ check() {
     [[ "$output" == *"✓ Checks passed"* ]]
 }
 
+@test "passes .gitconfig" {
+    check /repo/.gitconfig
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"✓ Checks passed"* ]]
+}
+
+@test "fails on a git config syntax error" {
+    check /repo/tests/fixtures/syntax-error.gitconfig
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"✗ Syntax error"* ]]
+}
+
 @test "refuses a file outside the repository" {
     echo 'echo "Loaded"' > "$HOME/other.bash"
     check "$HOME/other.bash"

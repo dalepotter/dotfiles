@@ -1,0 +1,11 @@
+# Shared git settings. This file is public: your name, email and login settings
+# belong in ~/.gitconfig.local
+[init]
+	defaultBranch = main
+[alias]
+	# One line per commit, with its author and date
+	log1 = log --pretty=format:'%h%x09%an%x09%ad%x09%s'
+
+# Last, so that private settings can change anything above
+[include]
+	path = ~/.gitconfig.local

@@ -5,6 +5,7 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 ## Contents
 
 - `.bashrc` - Main bash configuration with aliases, functions, and environment setup
+- `.gitconfig` - Shared git settings and aliases
 - `deploy.sh` - Copies the files to where they're used
 
 ### Private Settings
@@ -16,6 +17,17 @@ only needed on one machine. Never commit it: this repository is public.
 touch ~/.bashrc.local
 chmod 600 ~/.bashrc.local
 ```
+
+`.gitconfig` loads `~/.gitconfig.local` in the same way. Create it before you
+deploy, as git needs your name and email:
+
+```bash
+git config --file ~/.gitconfig.local user.name "Your Name"
+git config --file ~/.gitconfig.local user.email "you@example.com"
+```
+
+`git config --global` and `gh auth login` write to `~/.gitconfig`, so move what they
+add to `~/.gitconfig.local`.
 
 ## Installation
 
@@ -47,7 +59,10 @@ Changes in this folder have no effect until you run `./deploy.sh`. It only runs 
 the `main` branch, but `--check` works on any branch.
 
 If it would remove lines that you don't recognise, another program may have added
-them to `~/.bashrc`. Answer no, and move them to `~/.bashrc.local`.
+them. Answer no, and move them to `~/.bashrc.local` or `~/.gitconfig.local`.
+
+To add a file, put it in this repository and add it to the list at the top of
+`deploy.sh`.
 
 ## Undoing
 
@@ -125,7 +140,7 @@ Run all basic checks at once, on `.bashrc` or another file in this repository:
 
 | Check | If it finds a problem |
 |---|---|
-| Bash syntax | Fails |
+| Bash or git config syntax | Fails |
 | ShellCheck errors | Fails |
 | A delete command whose path could be empty (SC2115) | Fails |
 | Other ShellCheck warnings | Shows them |

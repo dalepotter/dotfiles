@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check .bashrc, or another Bash file in this repository.
+# Check .bashrc, or another Bash or git config file in this repository.
 #
 #   tests/basic-check.sh          check .bashrc
 #   tests/basic-check.sh FILE     check FILE
@@ -8,6 +8,8 @@
 # whose path could be empty, or if it doesn't load. Other ShellCheck warnings and
 # spelling mistakes are only shown. Stops at the first failure, so a file with a
 # known problem is never loaded.
+#
+# A file whose name ends in gitconfig only has its syntax checked.
 set -euo pipefail
 
 fail() {
@@ -23,6 +25,13 @@ case "$file" in
     *) fail "$file isn't in $repo, which is all the test container can see" ;;
 esac
 cd "$repo"
+
+if [[ "$file" == *gitconfig ]]; then
+    echo "Checking git config syntax..."
+    git config --file "$file" --list > /dev/null || fail "Syntax error"
+    echo "✓ Checks passed"
+    exit 0
+fi
 
 echo "1. Checking syntax..."
 bash -n "$file" || fail "Syntax error"

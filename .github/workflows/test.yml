@@ -45,5 +45,8 @@ jobs:
       - name: Check .bashrc
         run: ./tests/basic-check.sh
 
+      - name: Check .gitconfig
+        run: ./tests/basic-check.sh .gitconfig
+
       - name: Run the BATS tests
         run: ./tests/in-container.sh bats tests/
