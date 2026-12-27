@@ -9,9 +9,9 @@
 set -euo pipefail
 
 # Each file in this repository, and where it's used
-deploy_files() {
-    deploy_file ".bashrc" "$HOME/.bashrc"
-}
+files=(
+    ".bashrc" "$HOME/.bashrc"
+)
 
 die() {
     echo "deploy: $1" >&2
@@ -36,17 +36,15 @@ back_up() {
     local target="$1" backup
     backup="$target.backup-$(date +%Y%m%d-%H%M%S)"
     if [ -e "$backup" ] || [ -L "$backup" ]; then
-        die "$backup already exists, so nothing was replaced"
+        die "$backup already exists, so $target wasn't replaced"
     fi
     # Keeps the permissions, so that a private file has a private backup
-    cp --preserve=mode,timestamps -- "$target" "$backup" || die "couldn't back up $target, so nothing was replaced"
+    cp --preserve=mode,timestamps -- "$target" "$backup" || die "couldn't back up $target, so it wasn't replaced"
     echo "Backed up to $backup"
 }
 
 deploy_file() {
     local source="$repo/$1" target="$2" answer="" new
-    [ -f "$source" ] || die "$source not found"
-    [ ! -d "$target" ] || die "$target is a folder"
 
     if [ -f "$target" ] && [ ! -L "$target" ] && cmp --silent -- "$source" "$target"; then
         echo "✓ Up to date: $target"
@@ -74,10 +72,12 @@ deploy_file() {
     cp -- "$source" "$new" || die "couldn't write $new, so $target wasn't replaced"
     chmod 644 -- "$new"
     mv --no-target-directory -- "$new" "$target"
-    echo "✓ Updated $target. Open a new terminal to use it, and keep this one open until you've checked it"
+    echo "✓ Updated $target"
+    updated=yes
 }
 
 check_only=no
+updated=no
 case "${1:-}" in
     "") ;;
     --check) check_only=yes ;;
@@ -87,6 +87,12 @@ esac
 [ -d "${HOME:-}" ] || die "can't find your home folder"
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 
+# Look for problems with every file before replacing any of them
+for ((i = 0; i < ${#files[@]}; i += 2)); do
+    [ -f "$repo/${files[i]}" ] || die "$repo/${files[i]} not found"
+    [ ! -d "${files[i + 1]}" ] || die "${files[i + 1]} is a folder, so nothing was replaced"
+done
+
 if [ "$check_only" = no ]; then
     # Empty if this isn't a git repository, or no branch is checked out
     branch="$(git -C "$repo" branch --show-current 2> /dev/null || true)"
@@ -95,10 +101,12 @@ if [ "$check_only" = no ]; then
     fi
 
     echo "Running checks..."
-    if ! output="$("$repo/tests/basic-check.sh" 2>&1)"; then
-        printf '%s\n' "$output"
-        die "the checks failed, so nothing was replaced"
-    fi
+    for ((i = 0; i < ${#files[@]}; i += 2)); do
+        if ! output="$("$repo/tests/basic-check.sh" "$repo/${files[i]}" 2>&1)"; then
+            printf '%s\n' "$output"
+            die "the checks failed for ${files[i]}, so nothing was replaced"
+        fi
+    done
     echo "✓ Checks passed"
 
     if [ -n "$(git -C "$repo" status --porcelain --untracked-files=no 2> /dev/null || true)" ]; then
@@ -106,4 +114,10 @@ if [ "$check_only" = no ]; then
     fi
 fi
 
-deploy_files
+for ((i = 0; i < ${#files[@]}; i += 2)); do
+    deploy_file "${files[i]}" "${files[i + 1]}"
+done
+
+if [ "$updated" = yes ]; then
+    echo "Open a new terminal to check the changes, and keep this one open until you have"
+fi
