@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check .bashrc, or another Bash or git config file in this repository.
+# Check .bashrc, or another Bash, git config or inputrc file in this repository.
 #
 #   tests/basic-check.sh          check .bashrc
 #   tests/basic-check.sh FILE     check FILE
@@ -9,7 +9,7 @@
 # spelling mistakes are only shown. Stops at the first failure, so a file with a
 # known problem is never loaded.
 #
-# A file whose name ends in gitconfig only has its syntax checked.
+# A file whose name ends in gitconfig or inputrc only has its syntax checked.
 set -euo pipefail
 
 fail() {
@@ -29,6 +29,19 @@ cd "$repo"
 if [[ "$file" == *gitconfig ]]; then
     echo "Checking git config syntax..."
     git config --file "$file" --list > /dev/null || fail "Syntax error"
+    echo "✓ Checks passed"
+    exit 0
+fi
+
+if [[ "$file" == *inputrc ]]; then
+    echo "Checking inputrc syntax..."
+    # Bash names the file in a message for each mistake, but doesn't fail. It says
+    # nothing about a key set to something that doesn't exist
+    # shellcheck disable=SC2016
+    output="$(bash --norc --noprofile -c 'bind -f "$1"' check "$file" 2>&1 || true)"
+    if grep --fixed-strings -- "$file" <<< "$output"; then
+        fail "Syntax error"
+    fi
     echo "✓ Checks passed"
     exit 0
 fi

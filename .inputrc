@@ -1,0 +1,12 @@
+# Keyboard settings for Bash, and other programs that use readline
+$include /etc/inputrc
+
+# Up and down search for commands that start with what's already typed
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+
+# Tab completion ignores capitals, and lists the options on the first press
+set completion-ignore-case on
+set show-all-if-ambiguous on

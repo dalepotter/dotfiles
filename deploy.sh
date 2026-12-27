@@ -12,6 +12,7 @@ set -euo pipefail
 files=(
     ".bashrc" "$HOME/.bashrc"
     ".gitconfig" "$HOME/.gitconfig"
+    ".inputrc" "$HOME/.inputrc"
 )
 
 die() {

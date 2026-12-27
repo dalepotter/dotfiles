@@ -81,3 +81,8 @@ in_terminal() {
     [[ "${lines[-1]}" != *"[3] "* ]]
     [[ "${lines[-1]}" != *"[0] "* ]]
 }
+
+@test "the up arrow searches history" {
+    INPUTRC=/repo/.inputrc run bash --norc --noprofile -c "bind -q history-search-backward"
+    [[ "$output" == *'"\e[A"'* ]]
+}

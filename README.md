@@ -6,6 +6,7 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 
 - `.bashrc` - Main bash configuration with aliases, functions, and environment setup
 - `.gitconfig` - Shared git settings and aliases
+- `.inputrc` - Keyboard settings, such as searching history with the up arrow
 - `deploy.sh` - Copies the files to where they're used
 
 ### Private Settings
@@ -140,7 +141,7 @@ Run all basic checks at once, on `.bashrc` or another file in this repository:
 
 | Check | If it finds a problem |
 |---|---|
-| Bash or git config syntax | Fails |
+| Bash, git config or inputrc syntax | Fails |
 | ShellCheck errors | Fails |
 | A delete command whose path could be empty (SC2115) | Fails |
 | Other ShellCheck warnings | Shows them |

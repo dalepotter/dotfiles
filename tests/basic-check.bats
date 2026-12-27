@@ -65,6 +65,18 @@ check() {
     [[ "$output" == *"✗ Syntax error"* ]]
 }
 
+@test "passes .inputrc" {
+    check /repo/.inputrc
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"✓ Checks passed"* ]]
+}
+
+@test "fails on an inputrc syntax error" {
+    check /repo/tests/fixtures/syntax-error.inputrc
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"✗ Syntax error"* ]]
+}
+
 @test "refuses a file outside the repository" {
     echo 'echo "Loaded"' > "$HOME/other.bash"
     check "$HOME/other.bash"
