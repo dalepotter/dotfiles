@@ -53,7 +53,7 @@ Basic validation checks are available to ensure the configuration is valid and l
 
 ### Installing Test Dependencies
 
-Bubblewrap is required, as it runs the test container. The others are optional:
+Bubblewrap and ShellCheck are required. codespell is optional:
 
 ```bash
 # Install Bubblewrap for the test container
@@ -100,14 +100,21 @@ start the container, it stops without running the command.
 
 ### Automated Test Script
 
-Run all basic checks at once:
+Run all basic checks at once, on `.bashrc` or another file in this repository:
 
 ```bash
 ./tests/basic-check.sh
+./tests/basic-check.sh tests/fixtures/load-failure.bash
 ```
 
-This script performs:
-- Bash syntax validation
-- ShellCheck static analysis
-- Runtime loading test, in the test container
-- Spell checking (if codespell is installed)
+| Check | If it finds a problem |
+|---|---|
+| Bash syntax | Fails |
+| ShellCheck errors | Fails |
+| A delete command whose path could be empty (SC2115) | Fails |
+| Other ShellCheck warnings | Shows them |
+| Loading, in the test container | Fails |
+| Spelling, if codespell is installed | Shows it |
+
+Each file in `tests/fixtures/` has one harmless mistake, to test these checks.
+Don't put mistakes in `.bashrc` itself, or use destructive commands to cause one.
