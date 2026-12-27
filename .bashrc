@@ -1,4 +1,6 @@
-# Set alaises
+# shellcheck shell=bash
+
+# Set aliases
 alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'
 alias e=echo
@@ -35,24 +37,27 @@ alias aw="echo 'aw = (lambda coro: __import__(\"asyncio\").get_event_loop().run_
 PS1='\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w\[\033[1;31m\]\$\[\033[0m\] '
 
 # nvm (node version manager) setup - added when nvm was installed
-# Below last know working version
+# Below last known working version
 export NVM_DIR="$HOME/.nvm"
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # Git log (oneline with author, date & commit)
 git() {
 #    if [[ "$@" == "log 1line" || "$@" == "log 1l" ]]; then
-    if [[ $@ == "log 1line" ]]; then
+    if [[ $* == "log 1line" ]]; then
         command git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
     else
         command git "$@"
     fi
 }
 
-# Count charactersr
+# Count characters
 count() {
-    echo "$@" | wc -c
+    local text="$*"
+    echo "${#text}"
 }
 
 
@@ -61,4 +66,4 @@ count() {
 #########################
 
 # Confirm file has been processed
-echo "~/.bashrc loaded. Run \`help\` to view contents."
+echo "$HOME/.bashrc loaded. Run \`help\` to view contents."
