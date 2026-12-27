@@ -32,6 +32,8 @@ alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from hel
 alias reload='source ~/.bashrc'
 alias e=echo
 alias g=grep
+alias grep='grep --color=auto'
+alias ls='ls --color=auto'
 alias open=xdg-open
 alias pbcopy='xclip -selection clipboard'
 alias pbpaste='xclip -selection clipboard -o'
