@@ -66,16 +66,6 @@ alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
 alias gsh='git rev-parse --short HEAD | pbcopy'
 
-# Git log (oneline with author, date & commit)
-git() {
-#    if [[ "$@" == "log 1line" || "$@" == "log 1l" ]]; then
-    if [[ $* == "log 1line" ]]; then
-        command git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
-    else
-        command git "$@"
-    fi
-}
-
 # Go to the top folder of the current git project
 root() {
     local folder
