@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Check .bashrc, or another Bash, git config or inputrc file in this repository.
+# Check .bashrc, or another Bash, git config, inputrc or text file in this
+# repository.
 #
 #   tests/basic-check.sh          check .bashrc
 #   tests/basic-check.sh FILE     check FILE
@@ -9,7 +10,8 @@
 # spelling mistakes are only shown. Stops at the first failure, so a file with a
 # known problem is never loaded.
 #
-# A file whose name ends in gitconfig or inputrc only has its syntax checked.
+# A file whose name ends in gitconfig or inputrc only has its syntax checked. A
+# .txt file only has its spelling checked.
 set -euo pipefail
 
 fail() {
@@ -46,6 +48,23 @@ if [[ "$file" == *inputrc ]]; then
     exit 0
 fi
 
+check_spelling() {
+    if ! command -v codespell > /dev/null; then
+        echo "⚠ codespell isn't installed, so skipped"
+    elif codespell "$file"; then
+        echo "✓ No mistakes found"
+    else
+        echo "⚠ Possible mistakes (shown above)"
+    fi
+}
+
+if [[ "$file" == *.txt ]]; then
+    echo "Checking spelling..."
+    check_spelling
+    echo "✓ Checks passed"
+    exit 0
+fi
+
 echo "1. Checking syntax..."
 bash -n "$file" || fail "Syntax error"
 echo "✓ Syntax valid"
@@ -77,13 +96,7 @@ echo "✓ Loads"
 
 echo ""
 echo "4. Checking spelling..."
-if ! command -v codespell > /dev/null; then
-    echo "⚠ codespell isn't installed, so skipped"
-elif codespell "$file"; then
-    echo "✓ No mistakes found"
-else
-    echo "⚠ Possible mistakes (shown above)"
-fi
+check_spelling
 
 echo ""
 echo "✓ Checks passed"

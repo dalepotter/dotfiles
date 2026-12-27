@@ -6,6 +6,7 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 
 - `.bashrc` - Main bash configuration with aliases, functions, and environment setup
 - `.gitconfig` - Shared git settings and aliases
+- `.common-commands.txt` - Commands worth remembering, shown by `cc`
 - `.inputrc` - Keyboard settings, such as searching history with the up arrow
 - `deploy.sh` - Copies the files to where they're used
 

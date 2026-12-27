@@ -13,6 +13,7 @@ files=(
     ".bashrc" "$HOME/.bashrc"
     ".gitconfig" "$HOME/.gitconfig"
     ".inputrc" "$HOME/.inputrc"
+    ".common-commands.txt" "$HOME/.common-commands.txt"
 )
 
 die() {

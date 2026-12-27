@@ -1,0 +1,99 @@
+# Look for files in backup
+grep -rni "search words" "/path/to/backup/"
+
+
+## Claude code
+# Instance usage
+ccusage blocks --live
+claude-monitor
+
+# Resize an image
+# Credit: https://askubuntu.com/a/271797/318132
+convert myfigure.png -resize 200x100 myfigure.jpg
+convert -resize 50% myfigure.png myfigure.jpg
+
+# Credit: https://askubuntu.com/a/1168/318132
+mogrify -resize 320x240 *.jpg
+mogrify -resize 25% *.jpg
+
+
+# Keyboard
+## Automate keypress after time
+sleep 10 && xdotool key Return
+
+
+# PDF Operations
+## Extract pages
+pdftk file.pdf cat 12-15 output p12-15.pdf
+
+## Merge PDFs
+pdftk file1.pdf file2.pdf cat output mergedfile.pdf
+
+## Flatten PDF layers (Note results in larger filesize than original)
+pdftoppm input.pdf output -png && convert output-*.png flat_output.pdf && rm output-*.png
+
+## Export each page as a PNG image
+gs -sDEVICE=pngalpha -o file-%03d.png -r144 file.pdf
+
+
+# Git operations
+## Git undo last commit but keep the changes
+git reset HEAD^
+
+## Git reset branch to remote
+git fetch origin
+git reset --hard origin/main
+git reset --hard origin/$(git rev-parse --abbrev-ref HEAD)  # Current branch
+
+## Git restore hunk of file/s
+git checkout -p .
+
+## Git Ignore changes to tracked files
+git update-index --assume-unchanged <file1> <file2> <file3>
+### Undo
+git update-index --no-assume-unchanged <file1> <file2> <file3>
+
+## Git log oneline with author
+git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
+
+## Git show commits on this branch (vs. main)
+git log main..HEAD --oneline --pretty=format:"%s"
+git log --merges --pretty=format:"%h %ai %an - %s" main..HEAD  # Just merge commits
+
+## Gist: Replace content of gist with local file
+gh gist edit <gist-id> -f <gist-filename> <local-filename>
+
+
+# bash commands
+## Run a command multiple times
+for run in {1..10}; do printf "\n\n\n\nATTEMPT $run\n\n" && COMMAND_HERE; done
+
+## Bash for loop
+for i in {1..20}; do
+  echo "Showing stash@{$i}:"
+  git stash show -p stash@{$i} | head
+  echo ""
+done
+
+
+# Running await-able
+## Using the shell
+poetry run python -m asyncio
+
+## In PDB
+aw = (lambda coro: __import__("asyncio").get_event_loop().run_until_complete(coro)); __import__("nest_asyncio").apply()
+# Usage example:
+# aw(get_user(user_id))
+
+
+# Find files
+## Case-insensitive search
+find ~/ -iname "*tell*"
+
+
+# Audio
+## Convert all files in a folder: FLAC -> MP3
+for f in *.flac; do ffmpeg -i "${f}" -ab 320k -map_metadata 0 -id3v2_version 3 "${f%.*}".mp3; done;
+
+## Download audio from YouTube video
+yt-dlp -t mp3 VIDEO_URL

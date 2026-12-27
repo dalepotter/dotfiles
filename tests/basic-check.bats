@@ -77,6 +77,12 @@ check() {
     [[ "$output" == *"✗ Syntax error"* ]]
 }
 
+@test "passes a text file" {
+    check /repo/.common-commands.txt
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"✓ Checks passed"* ]]
+}
+
 @test "refuses a file outside the repository" {
     echo 'echo "Loaded"' > "$HOME/other.bash"
     check "$HOME/other.bash"
