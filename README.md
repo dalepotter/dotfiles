@@ -5,6 +5,7 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 ## Contents
 
 - `.bashrc` - Main bash configuration with aliases, functions, and environment setup
+- `deploy.sh` - Copies the files to where they're used
 
 ### Private Settings
 
@@ -18,32 +19,41 @@ chmod 600 ~/.bashrc.local
 
 ## Installation
 
+`deploy.sh` copies the files in this repository to where they're used:
+
 ```bash
-# Backup your existing bashrc
-cp ~/.bashrc ~/.bashrc.backup
+sudo apt-get install bubblewrap shellcheck
 
-# Create symlink
-ln -sf ~/.dotfiles/.bashrc ~/.bashrc
-
-# Reload your configuration
-source ~/.bashrc
+git clone https://github.com/dalepotter/dotfiles.git
+cd dotfiles
+./deploy.sh
 ```
+
+It runs the checks, shows what would change, and asks before replacing each file.
+It keeps a dated backup, such as `~/.bashrc.backup-20260101-120000`, and never
+deletes anything.
+
+Then open a new terminal, and keep the old one open until you've checked it.
 
 ## Updating
 
 ```bash
-cd ~/.dotfiles
 git pull
-source ~/.bashrc
+./deploy.sh --check   # only shows what's different
+./deploy.sh
 ```
 
-## Uninstalling
+Changes in this folder have no effect until you run `./deploy.sh`.
+
+If it would remove lines that you don't recognise, another program may have added
+them to `~/.bashrc`. Answer no, and move them to `~/.bashrc.local`.
+
+## Undoing
+
+Copy a backup back into place:
 
 ```bash
-# Remove symlinks
-rm ~/.bashrc
-
-# Restore backup
+ls ~/.bashrc.backup-*
 cp ~/.bashrc.backup-YYYYMMDD-HHMMSS ~/.bashrc
 ```
 
