@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Run a command in a throwaway container that can't see your home folder.
 #
+# Loading .bashrc runs every line in it, so without this, a mistake in a test could
+# delete or change your real files.
+#
 #   tests/in-container.sh                   check the isolation, then stop
 #   tests/in-container.sh COMMAND [ARG...]  check the isolation, then run COMMAND
 #

@@ -117,14 +117,25 @@ shellcheck .bashrc
 ./tests/in-container.sh bash -i -c "source ./.bashrc"
 ```
 
-The first two only read the file. The third runs it, so it uses a container:
-never test it by loading it directly, as a mistake could change your real files.
+The first two only read the file. The third runs it, so always use the container.
 
 ### The Test Container
 
 `tests/in-container.sh` runs a command with an empty, temporary home folder. The
 system and this repository are read-only, and there's no network. If it can't
 start the container, it stops without running the command.
+
+**Why it matters:** loading `.bashrc` isn't like opening a document. It runs every
+line, with access to all of your files, so a mistake in a test can delete or change
+them. For example, a command that deletes everything in `$FOLDER/` starts from the
+top of the disk if `FOLDER` is empty. In the container, the same mistake finds only
+an empty, temporary folder.
+
+Other checks aren't enough on their own:
+
+- ShellCheck can miss a mistake, or only warn about it
+- With `HOME` set to a temporary folder, your real files can still be reached by
+  their full path
 
 ```bash
 # Check that it's isolated
