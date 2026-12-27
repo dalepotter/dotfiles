@@ -47,10 +47,6 @@ alias slug='hyphen | lower'
 alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
 alias gsh='git rev-parse --short HEAD | pbcopy'
-alias wifi='sudo service NetworkManager restart'
-
-alias dateadd='python3 ~/Projects/gists/date_add.py'
-alias pos='python3 ~/Projects/gists/code_pos.py'
 alias cc='cat ~/.common-commands.txt'
 alias cr='cat ~/.common-replies.txt'
 
