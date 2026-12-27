@@ -53,13 +53,25 @@ alias title='python3 -c "import sys; print(sys.stdin.read().strip().title())"'
 alias cap='python3 -c "import sys; print(sys.stdin.read().strip().capitalize())"'
 alias hyphen='python3 -c "import sys; print(sys.stdin.read().strip().replace(\" \", \"-\"))"'
 alias slug='hyphen | lower'
+alias cc='show_blocks ~/.common-commands'  # Such as: cc, or cc docker
+
+# Git
 alias gst='git status'
 alias gd='git diff'
 alias gl='git log --graph --oneline --decorate'
 alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
 alias gsh='git rev-parse --short HEAD | pbcopy'
-alias cc='show_blocks ~/.common-commands'  # Such as: cc, or cc docker
+
+# Git log (oneline with author, date & commit)
+git() {
+#    if [[ "$@" == "log 1line" || "$@" == "log 1l" ]]; then
+    if [[ $* == "log 1line" ]]; then
+        command git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
+    else
+        command git "$@"
+    fi
+}
 
 # Python setup
 export PIP_REQUIRE_VIRTUALENV=true  # https://twitter.com/sadhlife/status/1503069514656755726
@@ -93,16 +105,6 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 # shellcheck source=/dev/null
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-# Git log (oneline with author, date & commit)
-git() {
-#    if [[ "$@" == "log 1line" || "$@" == "log 1l" ]]; then
-    if [[ $* == "log 1line" ]]; then
-        command git log --pretty=format:"%h%x09%an%x09%ad%x09%s"
-    else
-        command git "$@"
-    fi
-}
 
 # Make a folder and go into it
 mkcd() {
