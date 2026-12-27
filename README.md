@@ -63,7 +63,8 @@ Basic validation checks are available to ensure the configuration is valid and l
 
 ### Installing Test Dependencies
 
-Bubblewrap and ShellCheck are required. codespell is optional:
+Bubblewrap and ShellCheck are required. BATS runs the
+other tests, and codespell is optional:
 
 ```bash
 # Install Bubblewrap for the test container
@@ -71,6 +72,10 @@ sudo apt-get install bubblewrap
 
 # Install ShellCheck for static analysis
 sudo apt-get install shellcheck
+
+# Install BATS 1.4 or later (from Ubuntu 24.04 onwards, or see
+# https://github.com/bats-core/bats-core)
+sudo apt-get install bats
 
 # Install codespell for spell checking
 pipx install codespell
@@ -128,3 +133,11 @@ Run all basic checks at once, on `.bashrc` or another file in this repository:
 
 Each file in `tests/fixtures/` has one harmless mistake, to test these checks.
 Don't put mistakes in `.bashrc` itself, or use destructive commands to cause one.
+
+### BATS Tests
+
+These test `deploy.sh` and `basic-check.sh`. They only run in the test container:
+
+```bash
+./tests/in-container.sh bats tests/
+```

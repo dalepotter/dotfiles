@@ -35,6 +35,20 @@ for folder in /bin /sbin /lib /lib32 /lib64 /libx32; do
     fi
 done
 
+# Bats may be installed in your home folder, so share only its own files
+bats_files=()
+if bats="$(command -v bats)"; then
+    bats_root="$(dirname -- "$(dirname -- "$(readlink -f -- "$bats")")")"
+    case "$bats_root" in
+        /usr | /usr/*) ;;  # Already visible
+        *)
+            for part in bin/bats lib/bats-core libexec/bats-core; do
+                bats_files+=(--ro-bind "$bats_root/$part" "/opt/bats/$part")
+            done
+            ;;
+    esac
+fi
+
 # Runs inside the container, before the command
 # shellcheck disable=SC2016
 check_then_run='
@@ -60,7 +74,8 @@ exec env -i PATH=/usr/bin:/bin "$bwrap" \
     --proc /proc --dev /dev --tmpfs /tmp \
     --dir /run/dotfiles-container \
     --dir /home/tester --setenv HOME /home/tester \
+    --setenv PATH /opt/bats/bin:/usr/local/bin:/usr/bin:/bin \
     --setenv TERM "${TERM:-dumb}" --setenv LANG C.UTF-8 \
     --setenv REAL_HOME "$real_home" \
-    --ro-bind "$repo" /repo --chdir /repo \
+    "${bats_files[@]}" --ro-bind "$repo" /repo --chdir /repo \
     /usr/bin/bash -c "$check_then_run" in-container "$@"
