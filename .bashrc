@@ -59,8 +59,7 @@ alias gl='git log --graph --oneline --decorate'
 alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
 alias gsh='git rev-parse --short HEAD | pbcopy'
-alias cc='cat ~/.common-commands.txt'
-alias cr='cat ~/.common-replies.txt'
+alias cc='show_blocks ~/.common-commands'  # Such as: cc, or cc docker
 
 # Python setup
 export PIP_REQUIRE_VIRTUALENV=true  # https://twitter.com/sadhlife/status/1503069514656755726
@@ -116,6 +115,54 @@ alert() {
     [ "$status" -eq 0 ] || icon=error
     text="$(history 1 | sed -e 's/^ *[0-9]* *//' -e 's/ *[;&|]* *alert *$//')"
     notify-send --urgency=low --icon="$icon" "${text:-Finished}"
+}
+
+# Show blocks of text, separated by blank lines, from NAME.txt and NAME.local. Given
+# some words, show only the blocks that contain them
+show_blocks() {
+    local name="$1" file colour=0
+    local -a files=()
+    shift
+    if [ -t 1 ]; then colour=1; fi
+    for file in "$name.txt" "$name.local"; do
+        if [ -f "$file" ]; then files+=("$file"); fi
+    done
+    if [ "${#files[@]}" -eq 0 ]; then
+        echo "Not found: $name.txt" >&2
+        return 1
+    fi
+    words="$*" colour="$colour" awk '
+        BEGIN {
+            RS = ""
+            FS = "\n"
+            words = tolower(ENVIRON["words"])
+            if (ENVIRON["colour"]) {
+                heading = "\033[1;36m"
+                match_colour = "\033[1;31m"
+                reset = "\033[0m"
+            }
+        }
+        words == "" || index(tolower($0), words) {
+            found = 1
+            for (i = 1; i <= NF; i++) show($i, $i ~ /^#/ ? heading : "")
+            print ""
+        }
+        END { exit !found }
+
+        # Print a line in its own colour, with each match picked out
+        function show(line, line_colour,    start) {
+            printf "%s", line_colour
+            while (words != "" && (start = index(tolower(line), words))) {
+                printf "%s%s", substr(line, 1, start - 1), match_colour
+                printf "%s%s%s", substr(line, start, length(words)), reset, line_colour
+                line = substr(line, start + length(words))
+            }
+            print line reset
+        }
+    ' "${files[@]}" || {
+        echo "Nothing found for: $*" >&2
+        return 1
+    }
 }
 
 # Count characters

@@ -86,3 +86,30 @@ in_terminal() {
     INPUTRC=/repo/.inputrc run bash --norc --noprofile -c "bind -q history-search-backward"
     [[ "$output" == *'"\e[A"'* ]]
 }
+
+@test "cc shows only the blocks that match, from both files" {
+    printf "%s\n" "# Undo" "git reset HEAD~1" "" "# List" "docker ps" > "$HOME/.common-commands.txt"
+    printf "%s\n" "# Private" "Git push" > "$HOME/.common-commands.local"
+    in_terminal $'\ncc git'
+    [[ "$output" == *$'# Undo\ngit reset HEAD~1'* ]]
+    [[ "$output" == *$'# Private\nGit push'* ]]
+    [[ "$output" != *"docker"* ]]
+}
+
+@test "cc says so if nothing matches, or there's no file" {
+    in_terminal $'\ncc git'
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Not found"* ]]
+    echo "docker ps" > "$HOME/.common-commands.txt"
+    in_terminal $'\ncc git'
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Nothing found for: git"* ]]
+}
+
+@test "cc uses colour only in a terminal" {
+    printf "%s\n" "# Undo" "git reset HEAD~1" > "$HOME/.common-commands.txt"
+    in_terminal $'\ncc git | cat'
+    [[ "$output" != *$'\033[1;31mgit'* ]]
+    run script --quiet --command "bash --norc -i -c '. /repo/.bashrc; show_blocks ~/.common-commands git'" /dev/null
+    [[ "$output" == *$'\033[1;31mgit'* ]]
+}
