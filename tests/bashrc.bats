@@ -113,3 +113,12 @@ in_terminal() {
     run script --quiet --command "bash --norc -i -c '. /repo/.bashrc; show_blocks ~/.common-commands git'" /dev/null
     [[ "$output" == *$'\033[1;31mgit'* ]]
 }
+
+@test "root goes to the top of a git project, and fails outside one" {
+    git init --quiet "$HOME/a project"
+    mkdir -p "$HOME/a project/one/two"
+    in_terminal 'cd "$HOME/a project/one/two"; root; pwd'
+    [ "${lines[-1]}" = "$HOME/a project" ]
+    in_terminal 'cd "$HOME"; root; echo "$? $PWD"'
+    [ "${lines[-1]}" = "128 $HOME" ]
+}

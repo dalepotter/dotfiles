@@ -43,6 +43,8 @@ alias cp='cp -i'  # Ask before overwriting a file
 alias mv='mv -i'
 alias trash='gio trash'  # Unlike rm, this can be undone
 alias ports='ss -tulpn'  # Programs listening on each port
+alias biggest='du -h --max-depth=1 | sort -rh | head -n 15'  # Largest folders here
+alias path='tr ":" "\n" <<< "$PATH"'  # One folder on each line
 alias open=xdg-open
 alias pbcopy='xclip -selection clipboard'
 alias pbpaste='xclip -selection clipboard -o'
@@ -58,6 +60,7 @@ alias cc='show_blocks ~/.common-commands'  # Such as: cc, or cc docker
 # Git
 alias gst='git status'
 alias gd='git diff'
+alias gds='git diff --staged'
 alias gl='git log --graph --oneline --decorate'
 alias gp='git pull'
 alias gb='git rev-parse --abbrev-ref HEAD | pbcopy'
@@ -71,6 +74,12 @@ git() {
     else
         command git "$@"
     fi
+}
+
+# Go to the top folder of the current git project
+root() {
+    local folder
+    folder="$(git rev-parse --show-toplevel)" && cd -- "$folder" || return
 }
 
 # Python setup
