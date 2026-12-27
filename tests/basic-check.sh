@@ -48,8 +48,9 @@ echo "✓ No errors (any warnings are shown above)"
 
 echo ""
 echo "3. Checking it loads..."
+# As a terminal would (-i), as .bashrc stops early otherwise
 # shellcheck disable=SC2016
-load=(bash -c '. "$1"' load "$file")
+load=(bash --norc --noprofile -i -c '. "$1"' load "$file")
 # Loading a file runs it, so only do that in the container. This folder exists
 # only there, and a container can't start another one
 if [ ! -d /run/dotfiles-container ]; then

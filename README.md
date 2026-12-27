@@ -109,7 +109,7 @@ bash -n .bashrc
 shellcheck .bashrc
 
 # 3. Runtime test, in a container
-./tests/in-container.sh bash -c "source ./.bashrc"
+./tests/in-container.sh bash -i -c "source ./.bashrc"
 ```
 
 The first two only read the file. The third runs it, so it uses a container:
@@ -152,7 +152,7 @@ Don't put mistakes in `.bashrc` itself, or use destructive commands to cause one
 
 ### BATS Tests
 
-These test `deploy.sh` and `basic-check.sh`. They only run in the test container:
+These test the scripts, and how `.bashrc` loads. They only run in the test container:
 
 ```bash
 ./tests/in-container.sh bats tests/

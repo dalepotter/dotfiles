@@ -1,5 +1,19 @@
 # shellcheck shell=bash
 
+# Programs installed for this user only, such as Poetry. Before the check below,
+# so that commands run over SSH can find them
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# Stop here unless this is a terminal. Desktop logins and commands run over SSH
+# load this file too, and any output can break scp and sftp
+case $- in
+    *i*) ;;
+    *) return ;;
+esac
+
 # Set aliases
 alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'
@@ -26,7 +40,6 @@ alias cc='cat ~/.common-commands.txt'
 alias cr='cat ~/.common-replies.txt'
 
 # Python setup
-export PATH="$HOME/.local/bin:$PATH"  # For python poetry
 export PIP_REQUIRE_VIRTUALENV=true  # https://twitter.com/sadhlife/status/1503069514656755726
 alias vc='python3 -m venv venv'
 alias va='source venv/bin/activate'

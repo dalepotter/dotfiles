@@ -37,6 +37,16 @@ check() {
     [[ "$output" == *"✗ Didn't load"* ]]
 }
 
+@test "fails if the end of .bashrc doesn't load" {
+    local copy="$BATS_TEST_TMPDIR/copy"
+    mkdir "$copy"
+    cp -r /repo/.bashrc /repo/tests "$copy"
+    echo "return 1" >> "$copy/.bashrc"
+    run "$copy/tests/basic-check.sh"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"✗ Didn't load"* ]]
+}
+
 @test "passes a file with a spelling mistake" {
     check /repo/tests/fixtures/spelling-mistake.bash
     [ "$status" -eq 0 ]
