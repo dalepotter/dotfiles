@@ -74,3 +74,10 @@ in_terminal() {
     [[ "${lines[-2]}" == *"--icon=error"* ]]
     [[ "${lines[-1]}" == *"--icon=terminal"* ]]
 }
+
+@test "shows a failed command's number in the prompt" {
+    in_terminal '(exit 3); echo "${PS1@P}"; true; echo "${PS1@P}"'
+    [[ "${lines[-2]}" == *"[3] "* ]]
+    [[ "${lines[-1]}" != *"[3] "* ]]
+    [[ "${lines[-1]}" != *"[0] "* ]]
+}

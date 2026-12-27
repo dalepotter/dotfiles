@@ -69,7 +69,10 @@ alias va='source venv/bin/activate'
 alias vd='deactivate'
 alias aw="echo 'aw = (lambda coro: __import__(\"asyncio\").get_event_loop().run_until_complete(coro)); __import__(\"nest_asyncio\").apply()' | pbcopy"
 
-# Prompt: user@host:folder (git branch)$
+# Prompt: [error number] user@host:folder (git branch)$
+# The number shows only if the last command failed
+# shellcheck disable=SC2016
+failed='\[\033[1;31m\]$(code=$?; [ "$code" -eq 0 ] || printf "[%s] " "$code")'
 branch=""
 if [ -f /usr/lib/git-core/git-sh-prompt ]; then
     # This file uses `test`. Without this, an alias with that name would run every
@@ -81,8 +84,8 @@ if [ -f /usr/lib/git-core/git-sh-prompt ]; then
     # shellcheck disable=SC2016
     branch='\[\033[1;33m\]$(__git_ps1 " (%s)")'
 fi
-PS1='\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w'"$branch"'\[\033[1;31m\]\$\[\033[0m\] '
-unset branch
+PS1="$failed"'\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w'"$branch"'\[\033[1;31m\]\$\[\033[0m\] '
+unset branch failed
 
 # nvm (node version manager) setup - added when nvm was installed
 # Below last known working version
