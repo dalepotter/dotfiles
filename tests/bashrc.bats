@@ -145,3 +145,24 @@ type_commands() {
     [[ "$output" == *"→ echo"* ]]
     [[ "$output" != *"PASSWORD"* ]]
 }
+
+@test "help shows only the aliases and functions that match" {
+    cp /repo/.bashrc "$HOME/.bashrc"
+    echo "alias private='git PASSWORD'" > "$HOME/.bashrc.local"
+    in_terminal "help git"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"gst          git status"* ]]
+    [[ "$output" == *"root         Go to the top folder"* ]]
+    [[ "$output" != *"wrap"* ]]
+    [[ "$output" != *"PASSWORD"* ]]
+}
+
+@test "help still shows Bash's own help, and says if nothing matches" {
+    cp /repo/.bashrc "$HOME/.bashrc"
+    in_terminal "help pushd"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"pushd: pushd"* ]]
+    in_terminal "help zzz"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Nothing found for: zzz"* ]]
+}

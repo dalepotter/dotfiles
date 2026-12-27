@@ -4,7 +4,8 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 
 ## Contents
 
-- `.bashrc` - Main bash configuration with aliases, functions, and environment setup
+- `.bashrc` - Main bash configuration with aliases, functions, and environment setup.
+  `help` lists its aliases and functions, and `help git` only those that mention git
 - `.gitconfig` - Shared git settings and aliases
 - `.common-commands.txt` - Commands worth remembering. `cc` shows them all, and
   `cc docker` shows only those that mention Docker

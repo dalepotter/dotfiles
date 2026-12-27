@@ -30,7 +30,6 @@ fi
 # Set aliases, after removing any from an earlier load. Otherwise, after `reload`,
 # show_alias could show a private alias from ~/.bashrc.local
 unalias -a
-alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'
 alias e=echo
 alias g=grep
@@ -118,6 +117,44 @@ alert() {
     [ "$status" -eq 0 ] || icon=error
     text="$(history 1 | sed -e 's/^ *[0-9]* *//' -e 's/ *[;&|]* *alert *$//')"
     notify-send --urgency=low --icon="$icon" "${text:-Finished}"
+}
+
+# List these aliases and functions, or only those that mention some words, such as:
+# help git. Also shows Bash's own help, such as: help read
+help() {
+    local found=no
+    if awk '
+        /^alias / {
+            sub(/^alias (-- )?/, "")
+            name = $0
+            sub(/=.*/, "", name)
+            value = substr($0, length(name) + 2)
+            note = ""
+            if (match(value, /  # /)) {
+                note = substr(value, RSTART)
+                value = substr(value, 1, RSTART - 1)
+            }
+            gsub(/^["\047]|["\047]$/, "", value)
+            printf "%-12s %s%s\n", name, value, note
+        }
+        /^[a-z_]+\(\) \{/ {
+            sub(/\(\).*/, "")
+            printf "%-12s%s\n", $0, comment
+        }
+        # Remember the comment just above a function
+        { comment = /^# / ? comment substr($0, 2) : "" }
+    ' ~/.bashrc | grep --color=auto --ignore-case --fixed-strings -- "$*"; then
+        found=yes
+    fi
+    if [ "$#" -eq 0 ]; then
+        printf '\nFor the commands built into Bash, try: help read\n'
+    elif builtin help -- "$*" > /dev/null 2>&1; then
+        if [ "$found" = yes ]; then echo; fi
+        builtin help -- "$*"
+    elif [ "$found" = no ]; then
+        echo "Nothing found for: $*" >&2
+        return 1
+    fi
 }
 
 # Show blocks of text, separated by blank lines, from NAME.txt and NAME.local. Given
@@ -230,4 +267,4 @@ fi
 #########################
 
 # Confirm file has been processed
-echo "$HOME/.bashrc loaded. Run \`help\` to view contents."
+echo "$HOME/.bashrc loaded. Run \`help\` to list its aliases and functions."
