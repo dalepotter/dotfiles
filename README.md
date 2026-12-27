@@ -32,6 +32,9 @@ git config --file ~/.gitconfig.local user.email "you@example.com"
 `git config --global` and `gh auth login` write to `~/.gitconfig`, so move what they
 add to `~/.gitconfig.local`.
 
+Aliases show the command they stand for when you use them, except for any in
+`~/.bashrc.local`. To turn this off, add `PS0=""` to that file.
+
 Private commands can go in `~/.common-commands.local`, which `cc` also searches.
 
 ## Installation

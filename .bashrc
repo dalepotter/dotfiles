@@ -27,7 +27,9 @@ if [ -f /usr/share/bash-completion/bash_completion ]; then
     . /usr/share/bash-completion/bash_completion
 fi
 
-# Set aliases
+# Set aliases, after removing any from an earlier load. Otherwise, after `reload`,
+# show_alias could show a private alias from ~/.bashrc.local
+unalias -a
 alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'
 alias e=echo
@@ -190,6 +192,30 @@ sleep_until() {
     echo "Sleeping for $seconds seconds"
     sleep "$seconds"
 }
+
+# Show what an alias stands for before it runs, such as: → git status
+show_alias() {
+    local line word command
+    line="$(HISTTIMEFORMAT="" history 1 | sed 's/^ *[0-9]*[* ]*//')"
+    word="${line%%[ |;&]*}"
+    if [ -z "$word" ]; then return; fi
+    command="${shown_aliases[$word]:-}"
+    # Nothing to show if it isn't an alias, or only adds options, as ls does
+    if [ -n "$command" ] && [ "${command%% *}" != "$word" ]; then
+        # The line break isn't last, as Bash would remove it
+        printf '\033[2m→ %s\n\033[0m' "$command"
+    fi
+}
+# Only the aliases above. Any in ~/.bashrc.local may contain a password
+declare -A shown_aliases=()
+for name in "${!BASH_ALIASES[@]}"; do
+    shown_aliases[$name]="${BASH_ALIASES[$name]}"
+done
+unset name
+# Bash shows PS0 after you press Enter. It goes to the terminal, so it's never part
+# of what's piped or copied. To turn it off, add this to ~/.bashrc.local: PS0=""
+# shellcheck disable=SC2016,SC2034
+PS0='$(show_alias)'
 
 # Private settings for this machine, never committed. Near the end, so that they
 # can change anything above

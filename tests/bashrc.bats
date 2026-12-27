@@ -122,3 +122,26 @@ in_terminal() {
     in_terminal 'cd "$HOME"; root; echo "$? $PWD"'
     [ "${lines[-1]}" = "128 $HOME" ]
 }
+
+# Type commands into a terminal that has loaded .bashrc
+type_commands() {
+    run bash --norc --noprofile -i <<< ". /repo/.bashrc"$'\n'"$1"
+}
+
+@test "shows what an alias stands for, but not in its output" {
+    type_commands $'e hello > "$HOME/output"'
+    [[ "$output" == *$'→ echo\n'* ]]
+    [ "$(cat "$HOME/output")" = "hello" ]
+}
+
+@test "doesn't show aliases that only add options" {
+    type_commands "ls"
+    [[ "$output" != *"→"* ]]
+}
+
+@test "never shows a private alias, even after a reload" {
+    echo "alias private='echo PASSWORD > /dev/null'" > "$HOME/.bashrc.local"
+    type_commands $'private\n. /repo/.bashrc\nprivate\ne finished'
+    [[ "$output" == *"→ echo"* ]]
+    [[ "$output" != *"PASSWORD"* ]]
+}
