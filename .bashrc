@@ -59,8 +59,20 @@ alias va='source venv/bin/activate'
 alias vd='deactivate'
 alias aw="echo 'aw = (lambda coro: __import__(\"asyncio\").get_event_loop().run_until_complete(coro)); __import__(\"nest_asyncio\").apply()' | pbcopy"
 
-# Colours
-PS1='\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w\[\033[1;31m\]\$\[\033[0m\] '
+# Prompt: user@host:folder (git branch)$
+branch=""
+if [ -f /usr/lib/git-core/git-sh-prompt ]; then
+    # This file uses `test`. Without this, an alias with that name would run every
+    # time the prompt is shown
+    shopt -u expand_aliases
+    # shellcheck source=/dev/null
+    . /usr/lib/git-core/git-sh-prompt
+    shopt -s expand_aliases
+    # shellcheck disable=SC2016
+    branch='\[\033[1;33m\]$(__git_ps1 " (%s)")'
+fi
+PS1='\[\033[1;36m\]\u\[\033[1;31m\]@\[\033[1;32m\]\h:\[\033[1;35m\]\w'"$branch"'\[\033[1;31m\]\$\[\033[0m\] '
+unset branch
 
 # nvm (node version manager) setup - added when nvm was installed
 # Below last known working version

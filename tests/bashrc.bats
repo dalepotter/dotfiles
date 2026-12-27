@@ -38,3 +38,19 @@ in_terminal() {
     in_terminal 'echo "version ${BASH_COMPLETION_VERSINFO[0]}"'
     [[ "${lines[-1]}" == "version "[0-9]* ]]
 }
+
+@test "shows the git branch in the prompt" {
+    [ -f /usr/lib/git-core/git-sh-prompt ] || skip "not installed"
+    git init --quiet "$HOME/project"
+    git -C "$HOME/project" symbolic-ref HEAD refs/heads/example
+    in_terminal 'cd "$HOME/project"; echo "${PS1@P}"'
+    [[ "${lines[-1]}" == *"(example)"* ]]
+    in_terminal 'cd "$HOME"; echo "${PS1@P}"'
+    [[ "${lines[-1]}" != *"("* ]]
+}
+
+@test "an alias called test doesn't change the prompt" {
+    echo "alias test='echo ALIAS-RAN'" > "$HOME/.bashrc.local"
+    in_terminal '. /repo/.bashrc; echo "found: $(declare -f | grep -c ALIAS-RAN)"'
+    [ "${lines[-1]}" = "found: 0" ]
+}
