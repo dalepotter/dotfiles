@@ -21,12 +21,12 @@ alias gsh='git rev-parse --short HEAD | pbcopy'
 alias wifi='sudo service NetworkManager restart'
 
 alias dateadd='python3 ~/Projects/gists/date_add.py'
-alias pos='python3 /home/dale/Projects/gists/code_pos.py'
+alias pos='python3 ~/Projects/gists/code_pos.py'
 alias cc='cat ~/.common-commands.txt'
 alias cr='cat ~/.common-replies.txt'
 
 # Python setup
-export PATH="/home/dale/.local/bin:$PATH"  # For python poetry
+export PATH="$HOME/.local/bin:$PATH"  # For python poetry
 export PIP_REQUIRE_VIRTUALENV=true  # https://twitter.com/sadhlife/status/1503069514656755726
 alias vc='python3 -m venv venv'
 alias va='source venv/bin/activate'
@@ -59,6 +59,32 @@ count() {
     local text="$*"
     echo "${#text}"
 }
+
+# Join lines and wrap them (default 72 characters)
+wrap() {
+    tr '\n' ' ' | fmt -w "${1:-72}"
+}
+
+# Wait until a time, such as: 8:24, 23:00 or tomorrow 1:00
+# Credit: https://superuser.com/a/483464
+sleep_until() {
+    local target seconds
+    target="$(date -d "$*" +%s)" || return 1
+    seconds=$(( target - $(date +%s) ))
+    if [ "$seconds" -le 0 ]; then
+        echo "That time has already passed" >&2
+        return 1
+    fi
+    echo "Sleeping for $seconds seconds"
+    sleep "$seconds"
+}
+
+# Private settings for this machine, never committed. Near the end, so that they
+# can change anything above
+if [ -f "$HOME/.bashrc.local" ]; then
+    # shellcheck source=/dev/null
+    . "$HOME/.bashrc.local"
+fi
 
 
 #########################

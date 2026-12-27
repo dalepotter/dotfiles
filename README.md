@@ -6,6 +6,16 @@ Dotfiles and configurations for my Linux (Ubuntu) development environment.
 
 - `.bashrc` - Main bash configuration with aliases, functions, and environment setup
 
+### Private Settings
+
+`.bashrc` loads `~/.bashrc.local`, if it exists. Use it for anything private, or
+only needed on one machine. Never commit it: this repository is public.
+
+```bash
+touch ~/.bashrc.local
+chmod 600 ~/.bashrc.local
+```
+
 ## Installation
 
 ```bash

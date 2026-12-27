@@ -1,0 +1,3 @@
+# Private settings for one machine
+*.local
+.env
