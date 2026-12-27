@@ -3,6 +3,10 @@
 
 load test_helper
 
+setup() {
+    make_home
+}
+
 check() {
     run /repo/tests/basic-check.sh "$@"
 }

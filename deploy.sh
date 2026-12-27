@@ -4,7 +4,8 @@
 #   ./deploy.sh           show what's different, and ask before replacing a file
 #   ./deploy.sh --check   only show what's different
 #
-# Keeps a dated backup of each file it replaces, and never deletes anything.
+# Only replaces files from the main branch; --check works on any branch. Keeps a
+# dated backup of each file it replaces, and never deletes anything.
 set -euo pipefail
 
 # Each file in this repository, and where it's used
@@ -87,6 +88,12 @@ esac
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 
 if [ "$check_only" = no ]; then
+    # Empty if this isn't a git repository, or no branch is checked out
+    branch="$(git -C "$repo" branch --show-current 2> /dev/null || true)"
+    if [ "$branch" != main ]; then
+        die "on ${branch:-no branch}, not main, so nothing was replaced. --check works on any branch"
+    fi
+
     echo "Running checks..."
     if ! output="$("$repo/tests/basic-check.sh" 2>&1)"; then
         printf '%s\n' "$output"
@@ -94,10 +101,6 @@ if [ "$check_only" = no ]; then
     fi
     echo "✓ Checks passed"
 
-    branch="$(git -C "$repo" branch --show-current 2> /dev/null || true)"
-    if [ -n "$branch" ] && [ "$branch" != main ]; then
-        echo "⚠ You're on the $branch branch, not main"
-    fi
     if [ -n "$(git -C "$repo" status --porcelain --untracked-files=no 2> /dev/null || true)" ]; then
         echo "⚠ This repository has uncommitted changes"
     fi

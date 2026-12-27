@@ -7,7 +7,7 @@ if [ ! -d /run/dotfiles-container ]; then
 fi
 
 # Each test gets its own empty home folder. Bats cleans it up
-setup() {
+make_home() {
     export HOME="$BATS_TEST_TMPDIR/home"
     mkdir "$HOME"
 }

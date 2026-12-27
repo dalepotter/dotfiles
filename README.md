@@ -43,7 +43,8 @@ git pull
 ./deploy.sh
 ```
 
-Changes in this folder have no effect until you run `./deploy.sh`.
+Changes in this folder have no effect until you run `./deploy.sh`. It only runs from
+the `main` branch, but `--check` works on any branch.
 
 If it would remove lines that you don't recognise, another program may have added
 them to `~/.bashrc`. Answer no, and move them to `~/.bashrc.local`.
