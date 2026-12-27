@@ -21,6 +21,12 @@ HISTSIZE=10000
 HISTFILESIZE=20000
 shopt -s histappend
 
+# Tab completion, such as for git branches
+if [ -f /usr/share/bash-completion/bash_completion ]; then
+    # shellcheck source=/dev/null
+    . /usr/share/bash-completion/bash_completion
+fi
+
 # Set aliases
 alias help='echo "Trying to be helpful..." && printf "\n\n\n\n## Output from help\n\n" && help && printf "\n\n\n\n## Contents of ~/.bashrc \n\n" && cat ~/.bashrc'
 alias reload='source ~/.bashrc'

@@ -32,3 +32,9 @@ in_terminal() {
     in_terminal '. /repo/.bashrc; echo "$PATH" | tr ":" "\n" | grep -c "/.local/bin$"'
     [ "${lines[-1]}" = 1 ]
 }
+
+@test "loads tab completion" {
+    [ -f /usr/share/bash-completion/bash_completion ] || skip "not installed"
+    in_terminal 'echo "version ${BASH_COMPLETION_VERSINFO[0]}"'
+    [[ "${lines[-1]}" == "version "[0-9]* ]]
+}
