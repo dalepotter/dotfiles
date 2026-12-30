@@ -11,7 +11,8 @@ shellcheck .bashrc || echo "⚠ ShellCheck found issues (review above)"
 
 echo ""
 echo "3. Testing bashrc loads..."
-bash -c "source .bashrc" >/dev/null 2>&1
+# In a container, so that a mistake in .bashrc can't change your real files
+./tests/in-container.sh bash -c "source ./.bashrc" >/dev/null
 echo "✓ Bashrc loads successfully"
 
 echo ""

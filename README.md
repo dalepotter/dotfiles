@@ -43,9 +43,12 @@ Basic validation checks are available to ensure the configuration is valid and l
 
 ### Installing Test Dependencies
 
-For full test coverage, install the optional dependencies:
+Bubblewrap is required, as it runs the test container. The others are optional:
 
 ```bash
+# Install Bubblewrap for the test container
+sudo apt-get install bubblewrap
+
 # Install ShellCheck for static analysis
 sudo apt-get install shellcheck
 
@@ -64,8 +67,25 @@ bash -n .bashrc
 # 2. Static analysis (requires shellcheck)
 shellcheck .bashrc
 
-# 3. Runtime test
-bash -c "source .bashrc"
+# 3. Runtime test, in a container
+./tests/in-container.sh bash -c "source ./.bashrc"
+```
+
+The first two only read the file. The third runs it, so it uses a container:
+never test it by loading it directly, as a mistake could change your real files.
+
+### The Test Container
+
+`tests/in-container.sh` runs a command with an empty, temporary home folder. The
+system and this repository are read-only, and there's no network. If it can't
+start the container, it stops without running the command.
+
+```bash
+# Check that it's isolated
+./tests/in-container.sh
+
+# Try .bashrc in a throwaway shell. Type `exit` to leave
+./tests/in-container.sh bash --rcfile .bashrc -i
 ```
 
 ### Automated Test Script
@@ -79,5 +99,5 @@ Run all basic checks at once:
 This script performs:
 - Bash syntax validation
 - ShellCheck static analysis
-- Runtime loading test
+- Runtime loading test, in the test container
 - Spell checking (if codespell is installed)

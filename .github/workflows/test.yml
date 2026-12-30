@@ -1,0 +1,30 @@
+name: Tests
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+
+      # Ubuntu stops Bubblewrap working for ordinary users. This machine is
+      # thrown away afterwards. Don't do this on your own computer.
+      - name: Allow Bubblewrap to run
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Check the container is isolated
+        run: ./tests/in-container.sh
